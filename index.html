@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeyondTheHalo — Los Angeles Angels &amp; MiLB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            halo: {
+              red: '#BA0021',
+              redDark: '#94001A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FFFFFF;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Subtle fade transition for client-side page switching */
+    .page-section {
+      display: none;
+    }
+    .page-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-slate-900">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-halo-red text-white shadow-sm">
+    <div class="w-full py-4">
+      <div class="flex flex-col items-center gap-3">
+        <!-- Brand Wordmark (Centered, Large) -->
+        <button
+          onclick="navigateTo('home')"
+          class="text-2xl sm:text-3xl font-bold tracking-tight text-white hover:text-white/90 transition-colors focus:outline-none px-4"
+          aria-label="Go to BeyondTheHalo Home"
+        >
+          BeyondTheHalo
+        </button>
+
+        <!-- Primary Navigation Links (Centered Below) -->
+        <nav class="flex flex-wrap items-center justify-center gap-1 sm:gap-2 px-4" aria-label="Main navigation">
+          <!-- Angels Roster Dropdown -->
+          <div class="relative group">
+            <button
+              data-nav="roster"
+              onclick="navigateTo('angels', 'roster')"
+              class="nav-link relative inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap text-white hover:text-white hover:bg-white/10"
+            >
+              Angels Roster
+              <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="absolute left-0 top-full pt-1 hidden group-hover:block z-50">
+              <div class="w-56 rounded-xl bg-white text-slate-800 shadow-lg border border-slate-200 py-1.5">
+                <button
+                  onclick="navigateTo('angels', 'roster'); switchRosterViewTab('40-man');"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  40-Man Roster
+                </button>
+                <button
+                  onclick="navigateTo('angels', 'roster'); switchRosterViewTab('26-man');"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Projected 26-Man Roster
+                </button>
+                <button
+                  onclick="navigateTo('angels', 'roster'); switchRosterViewTab('lineups');"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Projected Lineup
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Angels Staff Dropdown -->
+          <div class="relative group">
+            <button
+              data-nav="staff"
+              onclick="navigateTo('angels', 'staff')"
+              class="nav-link relative inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap text-white hover:text-white hover:bg-white/10"
+            >
+              Angels Staff
+              <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="absolute left-0 top-full pt-1 hidden group-hover:block z-50">
+              <div class="w-64 rounded-xl bg-white text-slate-800 shadow-lg border border-slate-200 py-1.5">
+                <button
+                  onclick="openStaffSection('mlb-coaching')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  MLB Coaching Staff
+                </button>
+                <button
+                  onclick="openStaffSection('milb-coaching')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  MiLB Coaching Staff
+                </button>
+                <button
+                  onclick="openStaffSection('baseball-ops')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Baseball Operations Department
+                </button>
+                <button
+                  onclick="openStaffSection('player-dev')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Player Development Staff
+                </button>
+                <button
+                  onclick="openStaffSection('scouting')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Scouting Department
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Angels Payroll Dropdown -->
+          <div class="relative group">
+            <button
+              data-nav="payroll"
+              onclick="navigateTo('angels', 'payroll')"
+              class="nav-link relative inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap text-white hover:text-white hover:bg-white/10"
+            >
+              Angels Payroll
+              <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="absolute left-0 top-full pt-1 hidden group-hover:block z-50">
+              <div class="w-48 rounded-xl bg-white text-slate-800 shadow-lg border border-slate-200 py-1.5">
+                <button
+                  onclick="navigateTo('angels', 'payroll'); switchPayrollViewTab('cash');"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Cash Payroll
+                </button>
+                <button
+                  onclick="navigateTo('angels', 'payroll'); switchPayrollViewTab('cbt');"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  CBT Payroll
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Angels MiLB Dropdown -->
+          <div class="relative group">
+            <button
+              data-nav="milb"
+              onclick="navigateTo('milb')"
+              class="nav-link relative inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap text-white hover:text-white hover:bg-white/10"
+            >
+              Angels MiLB
+              <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="absolute right-0 sm:left-0 sm:right-auto top-full pt-1 hidden group-hover:block z-50">
+              <div class="w-64 rounded-xl bg-white text-slate-800 shadow-lg border border-slate-200 py-1.5">
+                <button
+                  onclick="openAffiliatePage('salt-lake')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Triple-A Salt Lake Bees
+                </button>
+                <button
+                  onclick="openAffiliatePage('rocket-city')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Double-A Rocket City Trash Pandas
+                </button>
+                <button
+                  onclick="openAffiliatePage('tri-city')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  High-A Tri-City Dust Devils
+                </button>
+                <button
+                  onclick="openAffiliatePage('rancho-cucamonga')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Single-A Rancho Cucamonga Quakes
+                </button>
+                <button
+                  onclick="openAffiliatePage('acl-angels')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Arizona Complex League Angels
+                </button>
+                <button
+                  onclick="openAffiliatePage('dsl-angels')"
+                  class="w-full text-left px-4 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-halo-red transition-colors"
+                >
+                  Dominican Summer League Angels
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1">
+
+    <!-- ==================== HOME PAGE ==================== -->
+    <section id="page-home" class="page-section active">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+
+        <!-- Featured Sections / Preview Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div
+            onclick="navigateTo('angels', 'roster')"
+            class="group cursor-pointer p-7 rounded-2xl border-2 border-[#041C2C] bg-slate-50/50 hover:bg-white hover:border-[#041C2C] transition-all"
+          >
+            <div class="flex items-center justify-end">
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-3 text-2xl font-bold tracking-tight text-halo-red">Angels Roster</h2>
+            <div class="mt-2 space-y-1 text-sm text-[#041C2C] leading-relaxed">
+              <p
+                onclick="event.stopPropagation(); navigateTo('angels', 'roster'); switchRosterViewTab('40-man');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                40-Man Roster
+              </p>
+              <p
+                onclick="event.stopPropagation(); navigateTo('angels', 'roster'); switchRosterViewTab('26-man');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Projected 26-Man Roster
+              </p>
+              <p
+                onclick="event.stopPropagation(); navigateTo('angels', 'roster'); switchRosterViewTab('lineups');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Projected Lineup
+              </p>
+            </div>
+          </div>
+
+          <div
+            onclick="navigateTo('angels', 'staff')"
+            class="group cursor-pointer p-7 rounded-2xl border-2 border-[#041C2C] bg-slate-50/50 hover:bg-white hover:border-[#041C2C] transition-all"
+          >
+            <div class="flex items-center justify-end">
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-3 text-2xl font-bold tracking-tight text-halo-red">Angels Staff</h2>
+            <div class="mt-2 space-y-1 text-sm text-[#041C2C] leading-relaxed">
+              <p
+                onclick="event.stopPropagation(); openStaffSection('mlb-coaching');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                MLB Coaching Staff
+              </p>
+              <p
+                onclick="event.stopPropagation(); openStaffSection('milb-coaching');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                MiLB Coaching Staff
+              </p>
+              <p
+                onclick="event.stopPropagation(); openStaffSection('baseball-ops');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Baseball Operations Department
+              </p>
+              <p
+                onclick="event.stopPropagation(); openStaffSection('player-dev');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Player Development Staff
+              </p>
+              <p
+                onclick="event.stopPropagation(); openStaffSection('scouting');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Scouting Department
+              </p>
+            </div>
+          </div>
+
+          <div
+            onclick="navigateTo('angels', 'payroll'); switchPayrollViewTab('cash');"
+            class="group cursor-pointer p-7 rounded-2xl border-2 border-[#041C2C] bg-slate-50/50 hover:bg-white hover:border-[#041C2C] transition-all"
+          >
+            <div class="flex items-center justify-end">
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-3 text-2xl font-bold tracking-tight text-halo-red">Angels Payroll</h2>
+            <div class="mt-2 space-y-1 text-sm text-[#041C2C] leading-relaxed">
+              <p
+                onclick="event.stopPropagation(); navigateTo('angels', 'payroll'); switchPayrollViewTab('cash');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Angels 2027 Cash Payroll
+              </p>
+              <p
+                onclick="event.stopPropagation(); navigateTo('angels', 'payroll'); switchPayrollViewTab('cbt');"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Angels 2027 Competitive Balance Tax Payroll
+              </p>
+            </div>
+          </div>
+
+          <div
+            onclick="navigateTo('milb')"
+            class="group cursor-pointer p-7 rounded-2xl border-2 border-[#041C2C] bg-slate-50/50 hover:bg-white hover:border-[#041C2C] transition-all"
+          >
+            <div class="flex items-center justify-end">
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-3 text-2xl font-bold tracking-tight text-halo-red">Angels MiLB</h2>
+            <div class="mt-2 space-y-1 text-sm text-[#041C2C] leading-relaxed">
+              <p
+                onclick="event.stopPropagation(); openAffiliatePage('salt-lake')"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Triple-A Salt Lake Bees
+              </p>
+              <p
+                onclick="event.stopPropagation(); openAffiliatePage('rocket-city')"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Double-A Rocket City Trash Pandas
+              </p>
+              <p
+                onclick="event.stopPropagation(); openAffiliatePage('tri-city')"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                High-A Tri-City Dust Devils
+              </p>
+              <p
+                onclick="event.stopPropagation(); openAffiliatePage('rancho-cucamonga')"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Single-A Rancho Cucamonga Quakes
+              </p>
+              <p
+                onclick="event.stopPropagation(); openAffiliatePage('acl-angels')"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Arizona Complex League Angels
+              </p>
+              <p
+                onclick="event.stopPropagation(); openAffiliatePage('dsl-angels')"
+                class="hover:text-halo-red hover:underline cursor-pointer w-fit transition-colors"
+              >
+                Dominican Summer League Angels
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ANGELS ROSTER PAGE ==================== -->
+    <section id="page-roster" class="page-section">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <button
+          onclick="navigateTo('home')"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-halo-red transition-colors mb-6"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Back to Home
+        </button>
+
+        <h1 class="text-3xl font-bold tracking-tight text-halo-red">Angels Roster</h1>
+        <p class="mt-1 text-sm text-slate-600">Current 40-Man Roster, Projected 26-Man Roster, and Projected Lineups.</p>
+
+        <!-- Roster View Tabs -->
+        <div class="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+          <button
+            data-roster-tab="40-man"
+            onclick="switchRosterViewTab('40-man')"
+            class="roster-view-tab px-4 py-2 text-sm font-medium rounded-lg bg-halo-red text-white transition-colors"
+          >
+            40-Man Roster
+          </button>
+          <button
+            data-roster-tab="26-man"
+            onclick="switchRosterViewTab('26-man')"
+            class="roster-view-tab px-4 py-2 text-sm font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+          >
+            Projected 26-Man Roster
+          </button>
+          <button
+            data-roster-tab="lineups"
+            onclick="switchRosterViewTab('lineups')"
+            class="roster-view-tab px-4 py-2 text-sm font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+          >
+            Projected Lineups
+          </button>
+        </div>
+
+        <!-- 40-Man Roster Panel -->
+        <div id="roster-panel-40-man" class="roster-view-panel mt-6 space-y-8">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-slate-900">40-Man Roster</h2>
+            <span id="roster-40-count" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-halo-red text-white">0 / 40</span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-base font-semibold text-slate-900">Starting Pitchers</h3>
+              <span id="roster-40-sp-count" class="text-xs font-semibold text-slate-500"></span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-40-sp" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-base font-semibold text-slate-900">Relief Pitchers</h3>
+              <span id="roster-40-rp-count" class="text-xs font-semibold text-slate-500"></span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-40-rp" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-base font-semibold text-slate-900">Catchers</h3>
+              <span id="roster-40-c-count" class="text-xs font-semibold text-slate-500"></span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-40-c" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-base font-semibold text-slate-900">Infielders</h3>
+              <span id="roster-40-if-count" class="text-xs font-semibold text-slate-500"></span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-40-if" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-base font-semibold text-slate-900">Outfielders</h3>
+              <span id="roster-40-of-count" class="text-xs font-semibold text-slate-500"></span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-40-of" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 26-Man Roster Panel -->
+        <div id="roster-panel-26-man" class="roster-view-panel hidden mt-6 space-y-8">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-slate-900">Projected 26-Man Roster</h2>
+            <span id="roster-26-count" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-halo-red text-white">0 / 26</span>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Rotation</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-26-sp" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Bullpen</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-26-rp" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Catchers</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-26-c" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Infielders</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-26-if" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Outfielders</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-26-of" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Injured List</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-16">#</th>
+                    <th class="py-2 px-3 w-64">Player</th>
+                    <th class="py-2 px-3 w-20">B/T</th>
+                    <th class="py-2 px-3">Position</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-26-il" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Projected Lineups Panel -->
+        <div id="roster-panel-lineups" class="roster-view-panel hidden mt-6 space-y-8">
+          <h2 class="text-xl font-bold text-slate-900">Projected Lineups</h2>
+
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Starting Lineup by Position</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-20">Pos</th>
+                    <th class="py-2 px-3">vs. RHP</th>
+                    <th class="py-2 px-3">vs. LHP</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">C</td><td class="py-2 px-3 text-slate-900 font-medium">Moisés Ballesteros</td><td class="py-2 px-3 text-slate-900 font-medium">Tyler Heineman</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">1B</td><td class="py-2 px-3 text-slate-900 font-medium">Nolan Schanuel</td><td class="py-2 px-3 text-slate-900 font-medium">Nolan Schanuel</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">2B</td><td class="py-2 px-3 text-slate-900 font-medium">Vaughn Grissom</td><td class="py-2 px-3 text-slate-900 font-medium">Oswald Peraza</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">3B</td><td class="py-2 px-3 text-slate-900 font-medium">Jace Jung</td><td class="py-2 px-3 text-slate-900 font-medium">Denzer Guzman</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">SS</td><td class="py-2 px-3 text-slate-900 font-medium">Zach Neto</td><td class="py-2 px-3 text-slate-900 font-medium">Zach Neto</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">LF</td><td class="py-2 px-3 text-slate-900 font-medium">Wade Meckler</td><td class="py-2 px-3 text-slate-900 font-medium">Mike Trout</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">CF</td><td class="py-2 px-3 text-slate-900 font-medium">Jose Siri</td><td class="py-2 px-3 text-slate-900 font-medium">Bryce Teodosio</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">RF</td><td class="py-2 px-3 text-slate-900 font-medium">Josh Lowe</td><td class="py-2 px-3 text-slate-900 font-medium">Jose Siri</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">DH</td><td class="py-2 px-3 text-slate-900 font-medium">Mike Trout</td><td class="py-2 px-3 text-slate-900 font-medium">Vaughn Grissom</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Bench</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-20">Spot</th>
+                    <th class="py-2 px-3">vs. RHP</th>
+                    <th class="py-2 px-3">vs. LHP</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">B1</td><td class="py-2 px-3 text-slate-900 font-medium">Tyler Heineman</td><td class="py-2 px-3 text-slate-900 font-medium">Moisés Ballesteros</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">B2</td><td class="py-2 px-3 text-slate-900 font-medium">Oswald Peraza</td><td class="py-2 px-3 text-slate-900 font-medium">Jace Jung</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">B3</td><td class="py-2 px-3 text-slate-900 font-medium">Bryce Teodosio</td><td class="py-2 px-3 text-slate-900 font-medium">Wade Meckler</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">B4</td><td class="py-2 px-3 text-slate-900 font-medium">Denzer Guzman</td><td class="py-2 px-3 text-slate-900 font-medium">Josh Lowe</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Batting Order</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-20">Order</th>
+                    <th class="py-2 px-3">vs. RHP</th>
+                    <th class="py-2 px-3">vs. LHP</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">1</td><td class="py-2 px-3 text-slate-900 font-medium">Wade Meckler</td><td class="py-2 px-3 text-slate-900 font-medium">Zach Neto</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">2</td><td class="py-2 px-3 text-slate-900 font-medium">Mike Trout</td><td class="py-2 px-3 text-slate-900 font-medium">Mike Trout</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">3</td><td class="py-2 px-3 text-slate-900 font-medium">Nolan Schanuel</td><td class="py-2 px-3 text-slate-900 font-medium">Nolan Schanuel</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">4</td><td class="py-2 px-3 text-slate-900 font-medium">Zach Neto</td><td class="py-2 px-3 text-slate-900 font-medium">Vaughn Grissom</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">5</td><td class="py-2 px-3 text-slate-900 font-medium">Moisés Ballesteros</td><td class="py-2 px-3 text-slate-900 font-medium">Jose Siri</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">6</td><td class="py-2 px-3 text-slate-900 font-medium">Vaughn Grissom</td><td class="py-2 px-3 text-slate-900 font-medium">Oswald Peraza</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">7</td><td class="py-2 px-3 text-slate-900 font-medium">Josh Lowe</td><td class="py-2 px-3 text-slate-900 font-medium">Denzer Guzman</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">8</td><td class="py-2 px-3 text-slate-900 font-medium">Jose Siri</td><td class="py-2 px-3 text-slate-900 font-medium">Tyler Heineman</td></tr>
+                  <tr class="hover:bg-slate-50 transition-colors"><td class="py-2 px-3 font-medium text-slate-500">9</td><td class="py-2 px-3 text-slate-900 font-medium">Jace Jung</td><td class="py-2 px-3 text-slate-900 font-medium">Bryce Teodosio</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ANGELS STAFF PAGE ==================== -->
+    <section id="page-staff" class="page-section">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <button
+          onclick="navigateTo('home')"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-halo-red transition-colors mb-6"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Back to Home
+        </button>
+
+        <h1 class="text-3xl font-bold tracking-tight text-halo-red">Angels Staff</h1>
+        <p class="mt-1 text-sm text-slate-600">Select a department to view its directory.</p>
+
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            onclick="openStaffSection('mlb-coaching')"
+            class="group cursor-pointer p-6 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-all"
+          >
+            <div class="flex items-center justify-end">
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-2 text-xl font-bold text-slate-900 group-hover:text-halo-red transition-colors">MLB Coaching Staff</h2>
+            <p class="mt-1 text-sm text-slate-600">Major League coaches and support staff.</p>
+          </div>
+
+          <div
+            onclick="openStaffSection('milb-coaching')"
+            class="group cursor-pointer p-6 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-all"
+          >
+            <div class="flex items-center justify-end">
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-2 text-xl font-bold text-slate-900 group-hover:text-halo-red transition-colors">MiLB Coaching Staff</h2>
+            <p class="mt-1 text-sm text-slate-600">Coaching staffs across all six affiliates.</p>
+          </div>
+
+          <div
+            onclick="openStaffSection('baseball-ops')"
+            class="group cursor-pointer p-6 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-all"
+          >
+            <div class="flex items-center justify-end">
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-2 text-xl font-bold text-slate-900 group-hover:text-halo-red transition-colors">Baseball Operations Department</h2>
+            <p class="mt-1 text-sm text-slate-600">Front office, R&amp;D, clubhouse, and medical staff.</p>
+          </div>
+
+          <div
+            onclick="openStaffSection('player-dev')"
+            class="group cursor-pointer p-6 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-all"
+          >
+            <div class="flex items-center justify-end">
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-2 text-xl font-bold text-slate-900 group-hover:text-halo-red transition-colors">Player Development Staff</h2>
+            <p class="mt-1 text-sm text-slate-600">Coordinators, roving instructors, video, and performance.</p>
+          </div>
+
+          <div
+            onclick="openStaffSection('scouting')"
+            class="group cursor-pointer p-6 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-all"
+          >
+            <div class="flex items-center justify-end">
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-2 text-xl font-bold text-slate-900 group-hover:text-halo-red transition-colors">Scouting Department</h2>
+            <p class="mt-1 text-sm text-slate-600">Amateur, international, and pro scouting staffs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAFF DETAIL PAGE ==================== -->
+    <section id="page-staff-detail" class="page-section">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <button
+          onclick="navigateTo('angels', 'staff')"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-halo-red transition-colors mb-6"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Back to Angels Staff
+        </button>
+
+        <h1 id="staff-detail-title" class="text-3xl font-bold tracking-tight text-halo-red"></h1>
+        <p id="staff-detail-subtitle" class="mt-1 text-sm text-slate-600"></p>
+        <div id="staff-detail-content" class="mt-8"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ANGELS PAYROLL PAGE ==================== -->
+    <section id="page-payroll" class="page-section">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <button
+          onclick="navigateTo('home')"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-halo-red transition-colors mb-6"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Back to Home
+        </button>
+
+        <h1 class="text-3xl font-bold tracking-tight text-halo-red">Angels Payroll</h1>
+
+        <!-- Payroll View Tabs -->
+        <div class="mt-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+          <button
+            data-payroll-tab="cash"
+            onclick="switchPayrollViewTab('cash')"
+            class="payroll-view-tab px-4 py-2 text-sm font-medium rounded-lg bg-halo-red text-white transition-colors"
+          >
+            Cash Payroll
+          </button>
+          <button
+            data-payroll-tab="cbt"
+            onclick="switchPayrollViewTab('cbt')"
+            class="payroll-view-tab px-4 py-2 text-sm font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+          >
+            CBT Payroll
+          </button>
+        </div>
+
+        <div id="payroll-panel-cash" class="payroll-view-panel mt-6 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">2027 Cash Payroll</h2>
+              <p class="mt-1 text-sm text-slate-600">Angels 2027 Cash Payroll breakdown</p>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-halo-red text-white">Total: $103,104,167</span>
+          </div>
+
+          <!-- Guaranteed -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Guaranteed</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Player</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Salary</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Mike Trout</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$37,116,667</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Yusei Kikuchi</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$21,000,000</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-semibold text-slate-900">
+                    <td class="py-2 px-3">Guaranteed Total</td>
+                    <td class="py-2 px-3 text-right tabular-nums">$58,116,667</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Arb -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Arb</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Player</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Salary</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Jose Siri</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$2,500,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Tayler Saucedo</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,300,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Tyler Heineman</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,237,500</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Sam Bachman</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,050,000</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-semibold text-slate-900">
+                    <td class="py-2 px-3">Arb Total</td>
+                    <td class="py-2 px-3 text-right tabular-nums">$6,087,500</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Arb Projections -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Arb Projections</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Player</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Salary</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Reid Detmers</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$7,500,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Josh Lowe</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$3,600,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Zach Neto</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$9,800,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Grayson Rodriguez</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$2,100,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Ben Joyce</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,100,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Nolan Schanuel</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$3,000,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Oswald Peraza</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,400,000</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-semibold text-slate-900">
+                    <td class="py-2 px-3">Arb Projections Total</td>
+                    <td class="py-2 px-3 text-right tabular-nums">$28,500,000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pre-Arb -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Pre-Arb</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Group</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Salary</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">$800,000 &times; 13</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$10,400,000</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-semibold text-slate-900">
+                    <td class="py-2 px-3">Pre-Arb Total</td>
+                    <td class="py-2 px-3 text-right tabular-nums">$10,400,000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Total Summary Table -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Summary</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Category</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Guaranteed</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$58,116,667</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Arb</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$6,087,500</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Arb Projections</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$28,500,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Pre-Arb</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$10,400,000</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-bold text-slate-900">
+                    <td class="py-2.5 px-3">Total</td>
+                    <td class="py-2.5 px-3 text-right tabular-nums">$103,104,167</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="payroll-panel-cbt" class="payroll-view-panel hidden mt-6 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">2027 Competitive Balance Tax (CBT) Payroll</h2>
+              <p class="mt-1 text-sm text-slate-600">Angels 2027 Competitive Balance Tax (CBT) breakdown</p>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-halo-red text-white">Total: $124,195,834</span>
+          </div>
+
+          <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 leading-relaxed">
+            <strong>Note:</strong> This calculation is by annual average value (AAV) and includes other expenses (MiLB pay to players on the 40-man roster, benefits, and contribution to the pre-arb bonus pool).
+          </p>
+
+          <!-- Guaranteed -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Guaranteed</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Player</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Salary</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Mike Trout</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$35,541,667</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Yusei Kikuchi</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$21,000,000</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-semibold text-slate-900">
+                    <td class="py-2 px-3">Guaranteed Total</td>
+                    <td class="py-2 px-3 text-right tabular-nums">$56,541,667</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Arb -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Arb</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Player</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Salary</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Jose Siri</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$2,500,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Tayler Saucedo</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,300,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Tyler Heineman</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,237,500</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Sam Bachman</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,050,000</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-semibold text-slate-900">
+                    <td class="py-2 px-3">Arb Total</td>
+                    <td class="py-2 px-3 text-right tabular-nums">$6,087,500</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Arb Projections -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Arb Projections</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Player</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Salary</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Reid Detmers</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$7,500,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Josh Lowe</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$3,600,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Zach Neto</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$9,800,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Grayson Rodriguez</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$2,100,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Ben Joyce</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,100,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Nolan Schanuel</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$3,000,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Oswald Peraza</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,400,000</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-semibold text-slate-900">
+                    <td class="py-2 px-3">Arb Projections Total</td>
+                    <td class="py-2 px-3 text-right tabular-nums">$28,500,000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pre-Arb -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Pre-Arb</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Group</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Salary</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">$800,000 &times; 13</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$10,400,000</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-semibold text-slate-900">
+                    <td class="py-2 px-3">Pre-Arb Total</td>
+                    <td class="py-2 px-3 text-right tabular-nums">$10,400,000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Other Expenses (Estimate) -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Other Expenses (Estimate)</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Item</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">40-man MiLB</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$2,500,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Benefits</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$18,500,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Pre-arb bonus pool</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$1,666,667</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-semibold text-slate-900">
+                    <td class="py-2 px-3">Other Expenses (Estimate) Total</td>
+                    <td class="py-2 px-3 text-right tabular-nums">$22,666,667</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Total Summary Table -->
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 mb-2">Summary</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-2/3">Category</th>
+                    <th class="py-2 px-3 w-1/3 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Guaranteed</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$56,541,667</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Arb</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$6,087,500</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Arb Projections</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$28,500,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Pre-Arb</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$10,400,000</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 font-medium text-slate-900">Other Expenses (Estimate)</td>
+                    <td class="py-2 px-3 text-right text-slate-700 tabular-nums">$22,666,667</td>
+                  </tr>
+                  <tr class="bg-slate-50/80 font-bold text-slate-900">
+                    <td class="py-2.5 px-3">Total</td>
+                    <td class="py-2.5 px-3 text-right tabular-nums">$124,195,834</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ANGELS MILB PAGE ==================== -->
+    <section id="page-milb" class="page-section">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <button
+          onclick="navigateTo('home')"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-halo-red transition-colors mb-6"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Back to Home
+        </button>
+
+        <h1 class="text-3xl font-bold tracking-tight text-halo-red">Angels MiLB</h1>
+        <p class="mt-1 text-sm text-slate-600">Select an affiliate to view its projected roster and coaching staff.</p>
+
+        <div id="affiliates-grid" class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ==================== AFFILIATE DETAIL PAGE ==================== -->
+    <section id="page-affiliate" class="page-section">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <button
+          onclick="navigateTo('milb')"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-halo-red transition-colors mb-6"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Back to Angels MiLB
+        </button>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="affiliate-level" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-halo-red text-white"></span>
+          <span id="affiliate-league" class="text-sm font-medium text-slate-600"></span>
+          <span class="text-slate-300">&bull;</span>
+          <span id="affiliate-location" class="text-sm text-slate-500"></span>
+        </div>
+
+        <h1 id="affiliate-name" class="mt-3 text-3xl font-bold tracking-tight text-halo-red"></h1>
+
+        <!-- Projected Roster Section -->
+        <div id="affiliate-roster-section" class="mt-8">
+          <h2 class="text-xl font-bold text-slate-900 mb-4">Projected Roster</h2>
+          <div id="affiliate-roster-content"></div>
+        </div>
+
+        <!-- Coaching Staff Section -->
+        <div id="affiliate-staff-section" class="mt-10">
+          <h2 class="text-xl font-bold text-slate-900 mb-4">Coaching Staff</h2>
+          <div id="affiliate-staff-content"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // MiLB Affiliates Data
+    const affiliatesData = {
+      'salt-lake': {
+        name: 'Salt Lake Bees',
+        level: 'Triple-A',
+        league: 'Pacific Coast League',
+        location: 'South Jordan, UT',
+        roster: {
+          count: '28/28',
+          starters: [['C', 'Jacob Cozart'], ['1B', 'Niko Kavadas'], ['2B', 'Christian Moore'], ['3B', 'Nacho Alvarez Jr.'], ['SS', 'Arjun Nimmala'], ['LF', 'Gustavo Campero'], ['CF', 'Nelson Rada'], ['RF', 'Raudi Rodriguez'], ['DH', 'Will Benson']],
+          bench: [['B1', 'Logan Porter'], ['B2', 'Zack Short'], ['B3', 'Tucker Flint'], ['B4', 'Jake Thompson']],
+          rotation: [['SP1', 'George Klassen'], ['SP2', 'Sam Aldegheri'], ['SP3', 'Joel Hurtado'], ['SP4', 'Caden Dana'], ['SP5', 'Brett Kerry'], ['SP6', 'Bailey Falter']],
+          bullpen: [['RP1', 'Trevor Martin'], ['RP2', 'Sammy Peralta'], ['RP3', 'Camden Minacci'], ['RP4', 'Jared Southard'], ['RP5', 'Leonard Garcia'], ['RP6', 'Najer Victor'], ['RP7', 'Brady Choban'], ['RP8', 'Hayden Seig'], ['RP9', 'Mason Erla']],
+          il: [['DL', 'Ryan Burr'], ['DL', 'Zach Humphreys'], ['DL', 'Kenny Rosenberg']],
+          lineup: [['1', 'Nelson Rada (L)'], ['2', 'Arjun Nimmala (R)'], ['3', 'Christian Moore (R)'], ['4', 'Niko Kavadas (L)'], ['5', 'Raudi Rodriguez (R)'], ['6', 'Gustavo Campero (S)'], ['7', 'Will Benson (L)'], ['8', 'Nacho Alvarez Jr. (R)'], ['9', 'Jacob Cozart (L)']]
+        },
+        staff: [
+          ['Manager', 'Doug Davis', 'Athletic Trainer', 'Koki Ikeda'],
+          ['Pitching Coach', 'Michael Wuertz', 'Ast. Athletic Trainer', 'Dan Turner'],
+          ['Ast. Pitching Coach', 'Andy Hawkins', 'Strength & Conditioning', 'Jimmy Sanchez'],
+          ['Hitting Coach', 'Alonzo Powell', 'Game Planning Strategist', ''],
+          ['Coach', 'Jack Santora', 'Video Assistant', 'Thomas Quinn'],
+          ['', '', 'Clubhouse Manager', 'Chris Simonsen']
+        ]
+      },
+      'rocket-city': {
+        name: 'Rocket City Trash Pandas',
+        level: 'Double-A',
+        league: 'Southern League',
+        location: 'Madison, AL',
+        roster: {
+          count: '28/28',
+          starters: [['C', 'Juan Flores'], ['1B', 'Caleb Bartolero'], ['2B', 'Nick Rodriguez'], ['3B', 'Jake Munroe'], ['SS', 'Kendrey Maduro'], ['LF', 'Kevyn Castillo'], ['CF', 'Anthony Scull'], ['RF', 'Eddie Micheletti Jr'], ['DH', 'Ben Gobbel']],
+          bench: [['B1', 'Peter Burns'], ['B2', 'Mac McCroskey'], ['B3', 'Randy De Jesus'], ['B4', 'Cole Fontenelle']],
+          rotation: [['SP1', 'Tyler Bremner'], ['SP2', 'Austin Gordon'], ['SP3', 'Nate Snead'], ['SP4', 'Chase Shores'], ['SP5', 'Kyle Robinson'], ['SP6', 'Eybersson Polanco']],
+          bullpen: [['RP1', 'Kenyon Yovan'], ['RP2', 'Nicolo Pinazzi'], ['RP3', 'Chris Cortez'], ['RP4', 'Lucas Mahlstedt'], ['RP5', 'Carlos Espinosa'], ['RP6', 'Michael Perez'], ['RP7', 'Yeferson Vargas'], ['RP8', 'Lucas Knowles'], ['RP9', 'Ryan Costieu']],
+          il: [['DL', 'Bryce Osmond'], ['DL', 'Dylan Phillips'], ['DL', 'Alberto Rios']],
+          lineup: [['1', 'Nick Rodriguez (L)'], ['2', 'Jake Munroe (R)'], ['3', 'Kendrey Maduro (R)'], ['4', 'Eddie Micheletti Jr (L)'], ['5', 'Caleb Bartolero (R)'], ['6', 'Anthony Scull (L)'], ['7', 'Ben Gobbel (R)'], ['8', 'Kevyn Castillo (L)'], ['9', 'Juan Flores (R)']]
+        },
+        staff: [
+          ['Manager', 'Joe Kruzel', 'Athletic Trainer', 'Dylan Culwell'],
+          ['Pitching Coach', '', 'Ast. Athletic Trainer', 'Chase Galloway'],
+          ['Ast. Pitching Coach', 'Doug Henry', 'Strength & Conditioning', ''],
+          ['Hitting Coach', 'Tony Jaramillo', 'Game Planning Strategist', ''],
+          ['Coach', 'Daren Brown', 'Video Assistant', ''],
+          ['', '', 'Clubhouse Manager', 'Bubba Hearn']
+        ]
+      },
+      'tri-city': {
+        name: 'Tri-City Dust Devils',
+        level: 'High-A',
+        league: 'Northwest League',
+        location: 'Pasco, WA',
+        roster: {
+          count: '30/30',
+          starters: [['C', 'Garrett Wright'], ['1B', 'Gavin Grahovac'], ['2B', 'Jarren Advincula'], ['3B', 'Angel Arredondo'], ['SS', 'Jaxon Willits'], ['LF', 'Rylan Lujo'], ['CF', 'Hayden Alvarez'], ['RF', 'Jonny McGill'], ['DH', 'Harold Coll']],
+          bench: [['B1', 'Jonathan Linares'], ['B2', 'Capri Ortiz'], ['B3', 'Jorge Ruiz'], ['B4', 'Ryland Zabrowski'], ['B5', 'David Mershon']],
+          rotation: [['SP1', 'Dylan Jordan'], ['SP2', 'Talon Haley'], ['SP3', 'Trey Gregory-Alford'], ['SP4', 'Ubaldo Soto'], ['SP5', 'Peyton Olejnik'], ['SP6', 'Barrett Kent']],
+          bullpen: [['RP1', 'Fulton Lockhart'], ['RP2', 'Brayan Vergara'], ['RP3', 'Luke Cooper'], ['RP4', 'Zachary Redner'], ['RP5', 'Kyle Roche'], ['RP6', 'Francis Texido'], ['RP7', 'Benny Thompson'], ['RP8', 'Sam Tookoian'], ['RP9', 'Jaren Warwick'], ['RP10', 'Derek Clark']],
+          il: [['DL', 'Dario Laverde'], ['IL', 'Rio Foster']],
+          lineup: [['1', 'Hayden Alvarez (R)'], ['2', 'Jarren Advincula (L)'], ['3', 'Gavin Grahovac (R)'], ['4', 'Rylan Lujo (R)'], ['5', 'Jaxon Willits (S)'], ['6', 'Angel Arredondo (R)'], ['7', 'Harold Coll (R)'], ['8', 'Garrett Wright (R)'], ['9', 'Jeffrey Heard (L)']]
+        },
+        staff: [
+          ['Manager', 'Dann Bilardello', 'Athletic Trainer', 'Jeremy Hall'],
+          ['Pitching Coach', 'Glendon Rusch', 'Strength & Conditioning', 'Billy Kidd'],
+          ['Hitting Coach', 'Ty Hawkins', 'Game Planning Strategist', 'Easton Rhoades'],
+          ['Coach', 'Brian Rupp', 'Video Assistant', 'Sam Carpenter'],
+          ['', '', 'Clubhouse Manager', 'Joe Creason'],
+          ['', '', 'Ast. Clubhouse Manager', 'Angel Gonzalez']
+        ]
+      },
+      'rancho-cucamonga': {
+        name: 'Rancho Cucamonga Quakes',
+        level: 'Single-A',
+        league: 'California League',
+        location: 'Rancho Cucamonga, CA',
+        roster: {
+          count: '30/30',
+          starters: [['C', 'Marlon Quintero'], ['1B', 'Ryan Nicholson'], ['2B', 'Anyelo Marquez'], ['3B', 'John Wimmer'], ['SS', 'Joswa Lugo'], ['LF', 'Jeffrey Heard'], ['CF', 'TJ Ford'], ['RF', 'Jared Grindlinger'], ['DH', 'Gabriel Davalillo']],
+          bench: [['B1', 'Eliezer Rivero'], ['B2', 'Slate Alford'], ['B3', 'Lucas Ramirez'], ['B4', 'Samil Dishmey'], ['B5', 'Gage Harrelson']],
+          rotation: [['SP1', 'Johnny Slawinski'], ['SP2', 'CJ Gray'], ['SP3', 'Mikey Cascino'], ['SP4', 'Angel Rivero'], ['SP5', 'Jhon Almonte'], ['SP6', 'Trevor Hansen']],
+          bullpen: [['RP1', 'Angelo Smith'], ['RP2', 'Victor Garcia'], ['RP3', 'Marco Vega'], ['RP4', 'Jakob Guardado'], ['RP5', 'Yokelvin Reyes'], ['RP6', 'Alton Davis II'], ['RP7', 'Andres Cova'], ['RP8', 'Will Gervase'], ['RP9', 'Brady Stuart'], ['RP10', 'Daniel Keaney']],
+          il: [['DL', 'Kaden Hopson'], ['DL', 'Jesus Martinez']],
+          lineup: [['1', 'TJ Ford (S)'], ['2', 'Jared Grindlinger (L)'], ['3', 'Joswa Lugo (R)'], ['4', 'Gabriel Davalillo (R)'], ['5', 'Ryan Nicholson (L)'], ['6', 'John Wimmer (R)'], ['7', 'Anyelo Marquez (L)'], ['8', 'Marlon Quintero (R)'], ['9', 'Lucas Ramirez (L)']]
+        },
+        staff: [
+          ['Manager', 'Dave Stapleton', 'Athletic Trainer', 'Masa Koyanagi'],
+          ['Pitching Coach', 'Elmer Dessens', 'Strength & Conditioning', 'Davin Roach'],
+          ['Hitting Coach', 'Raywilly Gomez', 'Game Planning Strategist', 'Nathan Hemingway'],
+          ['Coach', 'Dioner Navarro', 'Video Assistant', 'Derek Tafoya'],
+          ['Coach', 'Jobel Jimenez', 'Clubhouse Manager', 'Eric Koontz'],
+          ['', '', 'Ast. Clubhouse Manager', 'Troy Bollerer']
+        ]
+      },
+      'acl-angels': {
+        name: 'ACL Angels',
+        level: 'Rookie',
+        league: 'Arizona Complex League',
+        location: 'Tempe, AZ',
+        roster: {
+          count: '35/∞',
+          starters: [['C', 'Adam Agresti'], ['1B', 'Anthony Santa Cruz de Oviedo'], ['2B', 'Liordanys Menendez'], ['3B', 'Felix Morrobel'], ['SS', 'Yilver De Paula'], ['LF', 'Jake Long'], ['CF', 'Victor Rodriguez'], ['RF', 'Greylin De La Paz'], ['DH', 'Yojancel Cabrera']],
+          bench: [['B1', 'Josue Demey'], ['B2', 'Humberto Tiberi'], ['B3', 'Kason Siguenza'], ['B4', 'Ivan Tatis'], ['B5', 'Jake Jackson'], ['B6', 'Jack Salmon'], ['B7', 'TJ Grines'], ['B8', 'Casey Wensley'], ['B9', 'LeTrey McCollum']],
+          rotation: [['SP1', 'Luke Lacourse'], ['SP2', 'Xavier Mitchell'], ['SP3', 'Jacob Sammis'], ['SP4', 'Luc Rising'], ['SP5', 'Tate McGuire']],
+          bullpen: [['RP1', 'Rolando Anzola'], ['RP2', 'Sebastian Caseres'], ['RP3', 'Greyson Chappel'], ['RP4', 'Dioris De La Rosa'], ['RP5', 'Fabian Gallardo'], ['RP6', 'Cole Raymond'], ['RP7', 'Justin Byrd'], ['RP8', 'Jayden Harper'], ['RP9', 'Ryan Hetzler'], ['RP10', 'Thomas Shurtleff'], ['RP11', 'Robert Orloski'], ['RP12', 'Javier Rodriguez']],
+          il: [['DL', 'Fabian Soto'], ['DL', 'Felix Tapia']],
+          lineup: [['1', 'Yilver De Paula (S)'], ['2', 'Victor Rodriguez (R)'], ['3', 'Anthony Santa Cruz de Oviedo (L)'], ['4', 'Greylin De La Paz (R)'], ['5', 'Yojancel Cabrera (L)'], ['6', 'Eliezer Rivero (R)'], ['7', 'Felix Morrobel (S)'], ['8', 'Liordanys Menendez (R)'], ['9', 'Ivan Tatis (R)']]
+        },
+        staff: [
+          ['Manager', 'Hainley Statia', 'Athletic Trainer', 'Jerry Hernandez'],
+          ['Pitching Coach', 'Gil Heredia', 'Strength & Conditioning', 'Khoogas Mekaelian'],
+          ['Pitching Coach', 'Ron Villone', 'Game Planning Strategist', ''],
+          ['Hitting Coach', 'Eddie Menchaca', 'Video Assistant', 'Kate Dolfis'],
+          ['Hitting Coach', 'Shane Mittleman', '', ''],
+          ['Coach', 'Ever Magallanes', '', ''],
+          ['Performance Coach', '', '', '']
+        ]
+      },
+      'dsl-angels': {
+        name: 'DSL Angels',
+        level: 'Rookie',
+        league: 'Dominican Summer League',
+        location: 'Boca Chica, DR',
+        roster: {
+          count: '31/35',
+          starters: [['C', 'Yonathan Aro'], ['1B', 'Jose Camacho'], ['2B', 'Luis Bruno'], ['3B', 'Cesar Paredes'], ['SS', 'Yeison Horton'], ['LF', 'Junior Suriel'], ['CF', 'Juan Cespedes'], ['RF', 'Adonanfer Reyes'], ['DH', 'Diego Avila']],
+          bench: [['B1', 'Diego Rondon'], ['B2', 'David Manzueta'], ['B3', 'Wilker Rosales'], ['B4', 'Yelinson Betances'], ['B5', 'Anderson Rodriguez'], ['B6', 'Carlos Castillo']],
+          rotation: [['SP1', 'Kendri Faña'], ['SP2', 'Victor De La Cruz'], ['SP3', 'Anderson Encarnacion'], ['SP4', 'Jhostin Betances'], ['SP5', 'Wilner Berroteran']],
+          bullpen: [['RP1', 'Misael Almanzar'], ['RP2', 'Steuri Amancio'], ['RP3', 'Alexander Garcia'], ['RP4', 'Anllelo Gutierrez'], ['RP5', 'Freddy Hernandez'], ['RP6', 'Kauriel Leon'], ['RP7', 'Miguel Liendo'], ['RP8', 'Michael Moreno'], ['RP9', 'Starling Reyes'], ['RP10', 'Hollis Watson'], ['RP11', 'Steven Cabrera']],
+          il: [],
+          lineup: [['1', 'Juan Cespedes (L)'], ['2', 'Junior Suriel (R)'], ['3', 'Yeison Horton (L)'], ['4', 'Jose Camacho (R)'], ['5', 'Diego Avila (R)'], ['6', 'Luis Bruno (S)'], ['7', 'Adonanfer Reyes (R)'], ['8', 'Yonathan Aro (R)'], ['9', 'Cesar Paredes (R)']]
+        },
+        staff: [
+          ['Manager', 'Hector De La Cruz', 'Athletic Trainer', 'Rafael Abreu'],
+          ['Pitching Coach', 'Enrique Gonzalez', 'Ast. Athletic Trainer', 'Miguel Cabrera'],
+          ['Pitching Coach', 'Jose Marte', 'Strength & Conditioning', 'Edinson Oviedo'],
+          ['Hitting Coach', 'Anel De Los Santos', 'Strength & Conditioning', 'Christopher Rodriguez'],
+          ['Catching Coach', 'Danilo Sanchez', 'Video Assistant', 'Jorge Chirinos'],
+          ['Outfield Coach', 'Juan Zapata', 'Clubhouse Manager', 'Martin Balbuena'],
+          ['Coach', 'Berbani Martinez', 'Ast. Clubhouse Manager', 'Ysrael Rojas']
+        ]
+      }
+    };
+
+    // Staff Directories Data
+    const staffSectionsData = {
+      'mlb-coaching': {
+        title: 'MLB Coaching Staff',
+        subtitle: 'Los Angeles Angels Major League Coaching Staff',
+        groups: [
+          {
+            heading: 'Coaches',
+            columns: ['Role', 'Name', '#'],
+            rows: [
+              ['Manager', '--', ''],
+              ['Bench Coach', '--', ''],
+              ['Pitching Coach', '--', ''],
+              ['Ast. Pitching Coach', '--', ''],
+              ['Bullpen Coach', '--', ''],
+              ['Hitting Coach', '--', ''],
+              ['Ast. Hitting Coach', '--', ''],
+              ['Ast. Hitting Coach', '--', ''],
+              ['1B Coach', '--', ''],
+              ['3B Coach', '--', ''],
+              ['C Coach', '--', '']
+            ]
+          },
+          {
+            heading: 'Support Staff',
+            columns: ['Role', 'Name', '#'],
+            rows: [
+              ['Batting Practice Pitcher', 'Mike Ashman', '#91'],
+              ['Bullpen Catcher/Interpreter', 'Manny Del Campo', '#92'],
+              ['Bullpen Catcher', 'Jason Brown', '#93']
+            ]
+          }
+        ]
+      },
+      'milb-coaching': {
+        title: 'MiLB Coaching Staff',
+        subtitle: 'Los Angeles Angels Minor League Coaching Staffs',
+        groups: [
+          {
+            heading: 'Triple-A Salt Lake',
+            columns: ['Role', 'Name', 'Role', 'Name'],
+            rows: affiliatesData['salt-lake'].staff
+          },
+          {
+            heading: 'Double-A Rocket City',
+            columns: ['Role', 'Name', 'Role', 'Name'],
+            rows: affiliatesData['rocket-city'].staff
+          },
+          {
+            heading: 'High-A Tri-City',
+            columns: ['Role', 'Name', 'Role', 'Name'],
+            rows: affiliatesData['tri-city'].staff
+          },
+          {
+            heading: 'Single-A Rancho Cucamonga',
+            columns: ['Role', 'Name', 'Role', 'Name'],
+            rows: affiliatesData['rancho-cucamonga'].staff
+          },
+          {
+            heading: 'ACL Angels',
+            columns: ['Role', 'Name', 'Role', 'Name'],
+            rows: affiliatesData['acl-angels'].staff
+          },
+          {
+            heading: 'DSL Angels',
+            columns: ['Role', 'Name', 'Role', 'Name'],
+            rows: affiliatesData['dsl-angels'].staff
+          }
+        ]
+      },
+      'baseball-ops': {
+        title: 'Baseball Operations',
+        subtitle: 'Los Angeles Angels Front Office & Baseball Operations',
+        groups: [
+          {
+            heading: 'Baseball Operations',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Assistant GM, Baseball Operations', 'David Haynes'],
+              ['Assistant GM, Player Acquisitions', 'Matt Swanson'],
+              ['Assistant GM, Player Development', 'Joey Prebynski'],
+              ['Assistant GM, Research & Development', 'Michael Lord'],
+              ['---', ''],
+              ['Special Advisor to the GM', 'Bill Stoneman'],
+              ['Special Assistant to the Club', 'Chuck Finley'],
+              ['Special Assistant to the Club', 'Albert Pujols'],
+              ['Special Assistant to the Club', 'Clyde Wright'],
+              ['Special Assistant to the GM', 'Chris Carpenter'],
+              ['Special Assistant to the GM', 'Eddie Guardado'],
+              ['Special Assistant to the GM', 'Torii Hunter'],
+              ['Special Assistant to the GM', 'Kurt Suzuki'],
+              ['---', ''],
+              ['Director, Advance Scouting', 'Johnny Pratt'],
+              ['Director, Baseball Administration', 'Amanda Kropp'],
+              ['Director, Pitching', 'Jared Hughes'],
+              ['Manager, Baseball Operations', 'Andrew Zenner'],
+              ['ML Run Prevention Coordinator', 'Alex Cultice'],
+              ['Coordinator, Major League Video', 'Andrew Hansford'],
+              ['Traveling Secretary', 'Tom Taylor'],
+              ['Interpreter', 'Koki Gato']
+            ]
+          },
+          {
+            heading: 'Scouting',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Director, Pro Scouting', 'Derek Watson'],
+              ['Coordinator, Pro Scouting', 'Charles St. Clair'],
+              ['Director, Amateur Scouting', 'Tim McIlvaine'],
+              ['Assistant Director, Amateur Scouting', 'Jeremy Schied'],
+              ['Assistant Director, Amateur Scouting', 'Drew Plant'],
+              ['Special Assignment Scout', 'Ric Wilson'],
+              ['Senior Director, International Scouting', 'Brian Parker'],
+              ['Director, Pacific Rim Scouting', 'Taisuke Sato']
+            ]
+          },
+          {
+            heading: 'Research & Development',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Director, Research & Development', 'Connor Moffatt'],
+              ['Manager, Research & Development', 'Joe Chernak'],
+              ['Principal Analyst, Research & Development', 'Matthew Johnson'],
+              ['Principal Analyst, Research & Development', 'Cameron Rogers'],
+              ['Principal Analyst, Research & Development', 'Jake Sauberman'],
+              ['Senior Developer, Baseball Systems', 'Dante Poleselli'],
+              ['Senior Developer, Baseball Systems', 'Max Werner'],
+              ['Principal Developer, Research & Development', 'Erik Grubbs'],
+              ['Baseball Systems Developer', 'Rachel Jacoby'],
+              ['Baseball Systems Developer', 'Christian Toleno']
+            ]
+          },
+          {
+            heading: 'Player Development',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Assistant Director, Player Development', 'Tony Ferreira'],
+              ['Coordinator, Arizona Operations', 'Tripp Norton'],
+              ['Coordinator, Player Development', 'Luis Barranco']
+            ]
+          },
+          {
+            heading: 'Clubhouse Operations',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Director, Equipment & Clubhouse Ops.', 'Guy Gallagher'],
+              ['Visting Clubhouse Manager', 'Brett Crane'],
+              ['Ast. Clubhouse Manager', 'Aaron Wiedeman'],
+              ['Ast. Equipment Manager', 'Brett Ralls'],
+              ['Home Clubhouse Supervisor', 'Jim Greer'],
+              ['Umpire Room Attendant', 'Shane Demmitt']
+            ]
+          },
+          {
+            heading: 'Medical & Performance Staff',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Team Physician', 'Craig Milhouse'],
+              ['Orthopedic Physician', 'Brian Schulz'],
+              ['Orthopedic Physician', 'John Itamura'],
+              ['Orthopedic Physician', 'Carlos Uquillas'],
+              ['Director, Sports Medicine & Head Athletic Trainer', 'Mike Frostad'],
+              ['Ast. Athletic Trainer', 'Kenji Ito'],
+              ['Ast. Athletic Trainer', 'Eric Munson'],
+              ['Ast. Athletic Trainer', 'Robert Tarpey'],
+              ['Athletic Training Services Coordinator', 'Rick Smith'],
+              ['Head Strength & Conditioning Coach', 'Dylan Cintula'],
+              ['Ast. Strength & Conditioning Coach', 'Ryan Clausen'],
+              ['Physical Therapist', 'Rolando Rodriguez'],
+              ['Physical Therapist', 'Nathan Whitney'],
+              ['Massage Therapist', 'Yoichi Terada'],
+              ['Registered Dietician', 'Becci Roehl']
+            ]
+          }
+        ]
+      },
+      'player-dev': {
+        title: 'Player Development',
+        subtitle: 'Los Angeles Angels Player Development Department',
+        groups: [
+          {
+            heading: 'Player Development Staff',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Coordinator, Latin American Operations', 'Michael Noboa']
+            ]
+          },
+          {
+            heading: 'Dominican Republic Administration',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Coordinator, DR Academy Administration', 'Fausto Betances'],
+              ['DR Administration, International Scouting', 'Grace Mercedes']
+            ]
+          },
+          {
+            heading: 'Roving Instructors',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Field Coordinator', 'Sean Kazmar'],
+              ['Field Coordinator', 'Erick Salcedo'],
+              ['Pitching Coordinator', 'Derrin Ebert'],
+              ['Pitching Coordinator', 'Tim Leveque'],
+              ['Pitching Performance & Analysis Coordinator', 'Bo Martino'],
+              ['Hitting Coordinator', 'Phil Plantier'],
+              ['Hitting Performance Coordinator', 'Ryan Sebra'],
+              ['Catching Coordinator', 'Karl Ellison'],
+              ['Infield Coordinator', 'Trevor Nyp'],
+              ['Outfield & Baserunning Coordinator', 'Keith Johnson']
+            ]
+          },
+          {
+            heading: 'Video',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Minor League Video Coordinator', 'Alexandria Woody'],
+              ['Ast. Minor League Video Coordinator', 'Pietro Oliva']
+            ]
+          },
+          {
+            heading: 'Clubhouse',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Manager, Minor League Equipment', 'Louie Raya'],
+              ['Tempe Clubhouse Assistant', 'Sergio Moncada'],
+              ['Tempe Clubhouse Assistant', 'Justin Newman'],
+              ['Tempe Clubhouse Assistant', 'Jon Morley'],
+              ['Tempe Clubhouse Assistant', 'Dan Ortiz'],
+              ['Tempe Clubhouse Assistant', 'Andrew West']
+            ]
+          },
+          {
+            heading: 'Performance Staff',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Coordinator, Minor League Medical', 'Jonathan Fierro'],
+              ['Coordinator of Minor League Medical Services', 'Geoff Hosteter'],
+              ['Minor League Rehab Coordinator', 'Joseph Skrzypek'],
+              ['Minor League Physical Therapist', 'Keith Kocher'],
+              ['Minor League Physical Therapist', 'Nathan Suyematsu'],
+              ['Player Development Dietician', 'Nick Rymut'],
+              ['Player Development Dietician', 'Miguel Quiroz'],
+              ['Strength & Conditioning Coordinator', 'Kenneth Galletta'],
+              ['Coordinator of Strength & Conditioning Services', 'Doug Jarrow'],
+              ['Ast. Strength & Conditioning Coordinator', 'David Robertson'],
+              ['Rehab Coach', 'Mike Megrew'],
+              ['Rehab Coach', 'Kernan Ronan']
+            ]
+          }
+        ]
+      },
+      'scouting': {
+        title: 'Scouting',
+        subtitle: 'Los Angeles Angels Amateur, Pro & International Scouting',
+        groups: [
+          {
+            heading: 'Amateur Scouting',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['National Crosschecker', 'Steffan Wilson'],
+              ['Regional Supervisor', 'Jason Baker'],
+              ['Regional Supervisor', 'Nick Gorneault'],
+              ['Regional Supervisor', 'Noah Jackson'],
+              ['Regional Supervisor', 'Brandon McArthur'],
+              ['Regional Supervisor', 'Scott Richardson'],
+              ['Area Scout', 'Drew Dominguez'],
+              ['Area Scout', 'Bob Hamelin'],
+              ['Area Scout', 'KJ Hendricks'],
+              ['Area Scout', 'Bo Hughes'],
+              ['Area Scout', 'Billy Lipari'],
+              ['Area Scout', 'Chris McAlpin'],
+              ['Area Scout', 'Dennis Moeller'],
+              ['Area Scout', 'Joel Murrie'],
+              ['Area Scout', 'Jacob Rudner'],
+              ['Area Scout', 'Andrew Schmidt'],
+              ['Area Scout', 'Jackson Shelton'],
+              ['Area Scout', 'Ross Vecchio']
+            ]
+          },
+          {
+            heading: 'International Scouting',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Latin America Crosschecker', 'Jean Carlos Alvarez'],
+              ['Latin America Crosschecker', 'Rusbell Cabrera'],
+              ['Latin America Crosschecker', 'Marlon Urdaneta'],
+              ['Venezuelan Coordinator', 'Vicente Lupo'],
+              ['International Scout, Curacao', 'Rubylin Nicasia'],
+              ['International Scout, Dominican Republic', 'Cesar Baez'],
+              ['International Scout, Dominican Republic', 'Christian Cabral'],
+              ['International Scout, Dominican Republic', 'Domingo Garcia'],
+              ['International Scout, Dominican Republic', 'Jonathan Genao'],
+              ['International Scout, Dominican Republic', 'Frank Tejada'],
+              ['International Scout, Panama', 'Raul Gonzalez'],
+              ['International Scout, Taiwan', 'Felix Wang'],
+              ['International Scout, Venezuela', 'Dereck Blanco'],
+              ['International Scout, Venezuela', 'Joel Chicarelli'],
+              ['International Scout, Venezuela', 'Melvin Dorta'],
+              ['International Scout, Venezuela', 'Ender Gonzalez'],
+              ['Video Scout, Dominican Republic', 'Rafael Reyes'],
+              ['Video Scout, Venezuela', 'Jesus Colina']
+            ]
+          },
+          {
+            heading: 'Pro Scouting',
+            columns: ['Role', 'Name'],
+            rows: [
+              ['Pro Scout', 'Jared Barnes'],
+              ['Pro Scout', 'Jim Miller'],
+              ['Pro Scout', 'Ross Pruitt'],
+              ['Pro Scout', 'Tyler Watson'],
+              ['Pro Scout', 'Bobby Williams']
+            ]
+          }
+        ]
+      }
+    };
+
+    function showSection(sectionId) {
+      document.querySelectorAll('.page-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function navigateTo(page, subPage) {
+      let targetId = 'page-home';
+      let activeNav = '';
+
+      if (page === 'home') {
+        targetId = 'page-home';
+      } else if (page === 'angels') {
+        if (subPage === 'roster') {
+          targetId = 'page-roster';
+          activeNav = 'roster';
+        } else if (subPage === 'staff') {
+          targetId = 'page-staff';
+          activeNav = 'staff';
+        } else if (subPage === 'payroll') {
+          targetId = 'page-payroll';
+          activeNav = 'payroll';
+        }
+      } else if (page === 'milb') {
+        targetId = 'page-milb';
+        activeNav = 'milb';
+      }
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.toggle('bg-white/20', btn.dataset.nav === activeNav);
+      });
+
+      showSection(targetId);
+    }
+
+    function switchRosterViewTab(tabName) {
+      document.querySelectorAll('.roster-view-tab').forEach(btn => {
+        const isActive = btn.dataset.rosterTab === tabName;
+        btn.classList.toggle('bg-halo-red', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-slate-100', !isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('hover:bg-slate-200', !isActive);
+      });
+
+      document.querySelectorAll('.roster-view-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `roster-panel-${tabName}`);
+      });
+    }
+
+    function switchPayrollViewTab(tabName) {
+      document.querySelectorAll('.payroll-view-tab').forEach(btn => {
+        const isActive = btn.dataset.payrollTab === tabName;
+        btn.classList.toggle('bg-halo-red', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-slate-100', !isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('hover:bg-slate-200', !isActive);
+      });
+
+      document.querySelectorAll('.payroll-view-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `payroll-panel-${tabName}`);
+      });
+    }
+
+    function openStaffSection(sectionKey) {
+      const data = staffSectionsData[sectionKey];
+      if (!data) return;
+
+      const titleEl = document.getElementById('staff-detail-title');
+      const subtitleEl = document.getElementById('staff-detail-subtitle');
+      const contentEl = document.getElementById('staff-detail-content');
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (subtitleEl) subtitleEl.textContent = data.subtitle;
+
+      if (contentEl) {
+        if (Array.isArray(data.groups) && data.groups.length > 0) {
+          const showCounts = sectionKey === 'baseball-ops' || sectionKey === 'scouting';
+          contentEl.innerHTML = `<div class="space-y-8">
+            ${data.groups
+              .map(group => {
+                const colCount = group.columns.length;
+                const staffCount = group.rows.filter(row => row[0] !== '---').length;
+                const colWidthClass = colCount === 4
+                  ? ['w-1/4', 'w-1/4', 'w-1/4', 'w-1/4']
+                  : colCount === 3
+                    ? ['w-1/2', 'w-1/3', 'w-1/6']
+                    : ['w-1/2', 'w-1/2'];
+                return `
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <h2 class="text-lg font-bold text-slate-900">${group.heading}</h2>
+                      ${showCounts ? `<span class="text-xs font-semibold text-slate-500">${staffCount}</span>` : ''}
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                      <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                        <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                          <tr>
+                            ${group.columns
+                              .map((col, idx) => `<th class="py-2 px-3 ${colWidthClass[idx] || ''}">${col}</th>`)
+                              .join('')}
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          ${group.rows
+                            .map(
+                              row => {
+                                if (row[0] === '---') {
+                                  return `<tr><td colspan="${colCount}" class="py-1.5 bg-slate-50/80 border-y border-slate-200"></td></tr>`;
+                                }
+                                return `
+                            <tr class="hover:bg-slate-50 transition-colors">
+                              ${row
+                                .map((cell, idx) => {
+                                  const isName = (colCount === 4 && (idx === 1 || idx === 3)) || (colCount !== 4 && idx === 1);
+                                  const isRole = (colCount === 4 && (idx === 0 || idx === 2)) || (colCount !== 4 && idx === 0);
+                                  const cls = isRole
+                                    ? 'text-slate-900 font-semibold'
+                                    : isName
+                                      ? 'text-slate-900 font-medium'
+                                      : 'text-slate-900';
+                                  return `<td class="py-2 px-3 ${cls} truncate">${cell || ''}</td>`;
+                                })
+                                .join('')}
+                            </tr>`;
+                              }
+                            )
+                            .join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>`;
+              })
+              .join('')}
+          </div>`;
+        } else {
+          contentEl.innerHTML = `<p id="staff-detail-body" class="text-sm text-slate-600">${data.body || ''}</p>`;
+        }
+      }
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.toggle('bg-white/20', btn.dataset.nav === 'staff');
+      });
+
+      showSection('page-staff-detail');
+    }
+
+    function renderAffiliates(filterLevel = 'All') {
+      const grid = document.getElementById('affiliates-grid');
+      if (!grid) return;
+
+      const entries = Object.entries(affiliatesData).filter(
+        ([, team]) => filterLevel === 'All' || team.level === filterLevel
+      );
+
+      grid.innerHTML = entries
+        .map(
+          ([id, team]) => `
+          <div
+            onclick="openAffiliatePage('${id}')"
+            class="group cursor-pointer p-6 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-all"
+          >
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-halo-red text-white">${team.level}</span>
+              <svg class="w-5 h-5 text-[#F3D03E] group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </div>
+            <h2 class="mt-3 text-xl font-bold text-slate-900 group-hover:text-halo-red transition-colors">${team.name}</h2>
+            <p class="mt-1 text-sm text-slate-600">${team.league}</p>
+            <p class="mt-1 text-xs text-slate-500">${team.location}</p>
+          </div>`
+        )
+        .join('');
+    }
+
+    function openAffiliatePage(affiliateId, sectionId) {
+      const affiliate = affiliatesData[affiliateId];
+      if (!affiliate) return;
+
+      const nameEl = document.getElementById('affiliate-name');
+      const levelEl = document.getElementById('affiliate-level');
+      const leagueEl = document.getElementById('affiliate-league');
+      const locationEl = document.getElementById('affiliate-location');
+      const rosterContentEl = document.getElementById('affiliate-roster-content');
+      const staffContentEl = document.getElementById('affiliate-staff-content');
+
+      if (nameEl) nameEl.textContent = affiliate.name;
+      if (levelEl) levelEl.textContent = affiliate.level;
+      if (leagueEl) leagueEl.textContent = affiliate.league;
+      if (locationEl) locationEl.textContent = affiliate.location;
+
+      if (rosterContentEl) {
+        const r = affiliate.roster;
+        if (r) {
+          const renderMiniTable = (title, col1, col2, rows) => {
+            if (!rows || rows.length === 0) return '';
+            return `
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900 mb-2">${title}</h3>
+                <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                  <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                    <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                      <tr>
+                        <th class="py-2 px-3 w-20">${col1}</th>
+                        <th class="py-2 px-3">${col2}</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${rows.map(row => `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                          <td class="py-2 px-3 font-medium text-slate-900">${row[0]}</td>
+                          <td class="py-2 px-3 font-medium text-slate-900 truncate">${row[1]}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>`;
+          };
+
+          const countBadge = r.count
+            ? `<div class="mb-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-halo-red text-white">${r.count}</span></div>`
+            : '';
+
+          rosterContentEl.innerHTML = `
+            ${countBadge}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-6">
+                ${renderMiniTable('Starting Lineup', 'Pos', 'Player', r.starters)}
+                ${renderMiniTable('Bench', 'Spot', 'Player', r.bench)}
+                ${renderMiniTable('Projected Batting Order', 'Order', 'Player (B)', r.lineup)}
+              </div>
+              <div class="space-y-6">
+                ${renderMiniTable('Rotation', 'Spot', 'Pitcher', r.rotation)}
+                ${renderMiniTable('Bullpen', 'Spot', 'Pitcher', r.bullpen)}
+                ${renderMiniTable('Injured List / Development List', 'Status', 'Player', r.il)}
+              </div>
+            </div>`;
+        } else {
+          rosterContentEl.innerHTML = `<p class="text-sm text-slate-600">Projected roster will be added here.</p>`;
+        }
+      }
+
+      if (staffContentEl) {
+        if (Array.isArray(affiliate.staff) && affiliate.staff.length > 0) {
+          staffContentEl.innerHTML = `
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full table-fixed text-left text-sm whitespace-nowrap">
+                <thead class="bg-[#041C2C] border-b border-[#041C2C] text-xs font-semibold text-white">
+                  <tr>
+                    <th class="py-2 px-3 w-1/4">Role</th>
+                    <th class="py-2 px-3 w-1/4">Name</th>
+                    <th class="py-2 px-3 w-1/4">Role</th>
+                    <th class="py-2 px-3 w-1/4">Name</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${affiliate.staff
+                    .map(
+                      row => `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                      <td class="py-2 px-3 text-slate-900 font-semibold truncate">${row[0] || ''}</td>
+                      <td class="py-2 px-3 text-slate-900 font-medium truncate">${row[1] || ''}</td>
+                      <td class="py-2 px-3 text-slate-900 font-semibold truncate">${row[2] || ''}</td>
+                      <td class="py-2 px-3 text-slate-900 font-medium truncate">${row[3] || ''}</td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>`;
+        } else {
+          staffContentEl.innerHTML = `<p class="text-sm text-slate-600">Coaching staff will be added here.</p>`;
+        }
+      }
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.toggle('bg-white/20', btn.dataset.nav === 'milb');
+      });
+
+      showSection('page-affiliate');
+
+      if (sectionId) {
+        setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+      }
+    }
+
+    // Initialize default views on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof render40ManRoster === 'function') render40ManRoster();
+      if (typeof render26ManRoster === 'function') render26ManRoster();
+      if (typeof renderRoster === 'function') renderRoster('all');
+      if (typeof renderAffiliates === 'function') renderAffiliates('All');
+    });
+
+    // 40-Man Roster Data
+    const roster40Data = {
+      sp: [
+        { num: '#61', name: 'Sam Aldegheri', bt: 'L/L', pos: 'SP', notes: '' },
+        { num: '#36', name: 'Caden Dana', bt: 'L/R', pos: 'SP', notes: '' },
+        { num: '#48', name: 'Reid Detmers', bt: 'L/L', pos: 'SP', notes: '' },
+        { num: '#32', name: 'Ryan Johnson', bt: 'S/R', pos: 'SP', notes: '' },
+        { num: '#16', name: 'Yusei Kikuchi', bt: 'L/L', pos: 'SP', notes: '' },
+        { num: '#58', name: 'George Klassen', bt: 'R/R', pos: 'SP', notes: '' },
+        { num: '#41', name: 'Jack Kochanowicz', bt: 'L/R', pos: 'SP', notes: '' },
+        { num: '#21', name: 'Grayson Rodriguez', bt: 'L/R', pos: 'SP', notes: '' },
+        { num: '#57', name: 'Walbert Ureña', bt: 'R/R', pos: 'SP', notes: '' }
+      ],
+      rp: [
+        { num: '#40', name: 'Sam Bachman', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#70', name: 'Mitch Farris', bt: 'L/L', pos: 'RP', notes: '' },
+        { num: '#65', name: 'José Fermin', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#44', name: 'Ben Joyce', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#54', name: 'Trevor Martin', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#72', name: 'Luke Murphy', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#52', name: 'Samy Natera Jr', bt: 'L/L', pos: 'RP', notes: '' },
+        { num: '—', name: 'Nicoló Pinazzi', bt: 'L/L', pos: 'RP', notes: '' },
+        { num: '#55', name: 'Tayler Saucedo', bt: 'L/L', pos: 'RP', notes: '' },
+        { num: '#56', name: 'Ryan Watson', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#68', name: 'Blake Weiman', bt: 'R/L', pos: 'RP', notes: '' }
+      ],
+      c: [
+        { num: '#13', name: 'Moisés Ballesteros', bt: 'L/R', pos: 'C/1B', notes: '' },
+        { num: '#31', name: 'Tyler Heineman', bt: 'S/R', pos: 'C', notes: '' },
+        { num: '#33', name: 'Logan Porter', bt: 'R/R', pos: 'C', notes: '' }
+      ],
+      if: [
+        { num: '—', name: 'Nacho Alvarez Jr', bt: 'R/R', pos: '3B/2B', notes: '' },
+        { num: '#5', name: 'Vaughn Grissom', bt: 'R/R', pos: '1B/2B/3B', notes: '' },
+        { num: '#23', name: 'Denzer Guzman', bt: 'R/R', pos: '3B/SS', notes: '' },
+        { num: '—', name: 'Jace Jung', bt: 'L/R', pos: '1B/3B/2B', notes: '' },
+        { num: '#4', name: 'Christian Moore', bt: 'R/R', pos: '2B', notes: '' },
+        { num: '#9', name: 'Zach Neto', bt: 'R/R', pos: 'SS', notes: '' },
+        { num: '#2', name: 'Oswald Peraza', bt: 'R/R', pos: '2B/3B/SS/1B', notes: '' },
+        { num: '#18', name: 'Nolan Schanuel', bt: 'L/R', pos: '1B', notes: '' }
+      ],
+      of: [
+        { num: '#51', name: 'Gustavo Campero', bt: 'S/R', pos: 'LF/RF/C', notes: '' },
+        { num: '#3', name: 'Josh Lowe', bt: 'L/R', pos: 'LF/CF/RF', notes: '' },
+        { num: '#53', name: 'Wade Meckler', bt: 'L/R', pos: 'LF/RF', notes: '' },
+        { num: '—', name: 'Nelson Rada', bt: 'L/L', pos: 'CF/LF/RF', notes: '' },
+        { num: '—', name: 'Raudi Rodriguez', bt: 'R/R', pos: 'CF/RF/LF', notes: '' },
+        { num: '#28', name: 'Jose Siri', bt: 'R/R', pos: 'CF/LF/RF', notes: '' },
+        { num: '#22', name: 'Bryce Teodosio', bt: 'R/L', pos: 'RF/CF/LF', notes: '' },
+        { num: '#27', name: 'Mike Trout', bt: 'R/R', pos: 'CF', notes: '' }
+      ]
+    };
+
+    // 26-Man Roster Data (plus Injured List)
+    const roster26Data = {
+      sp: [
+        { num: '#48', name: 'Reid Detmers', bt: 'L/L', pos: 'SP', notes: '' },
+        { num: '#57', name: 'Walbert Ureña', bt: 'R/R', pos: 'SP', notes: '' },
+        { num: '#16', name: 'Yusei Kikuchi', bt: 'L/L', pos: 'SP', notes: '' },
+        { num: '#21', name: 'Grayson Rodriguez', bt: 'L/R', pos: 'SP', notes: '' },
+        { num: '#32', name: 'Ryan Johnson', bt: 'S/R', pos: 'SP', notes: '' }
+      ],
+      rp: [
+        { num: '#44', name: 'Ben Joyce', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#56', name: 'Ryan Watson', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#55', name: 'Tayler Saucedo', bt: 'L/L', pos: 'RP', notes: '' },
+        { num: '#40', name: 'Sam Bachman', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#65', name: 'José Fermin', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#68', name: 'Blake Weiman', bt: 'R/L', pos: 'RP', notes: '' },
+        { num: '#72', name: 'Luke Murphy', bt: 'R/R', pos: 'RP', notes: '' },
+        { num: '#70', name: 'Mitch Farris', bt: 'L/L', pos: 'RP', notes: '' }
+      ],
+      c: [
+        { num: '#13', name: 'Moisés Ballesteros', bt: 'L/R', pos: 'C/1B', notes: '' },
+        { num: '#31', name: 'Tyler Heineman', bt: 'S/R', pos: 'C', notes: '' }
+      ],
+      if: [
+        { num: '#18', name: 'Nolan Schanuel', bt: 'L/R', pos: '1B', notes: '' },
+        { num: '#5', name: 'Vaughn Grissom', bt: 'R/R', pos: '1B/2B/3B', notes: '' },
+        { num: '—', name: 'Jace Jung', bt: 'L/R', pos: '1B/3B/2B', notes: '' },
+        { num: '#9', name: 'Zach Neto', bt: 'R/R', pos: 'SS', notes: '' },
+        { num: '#2', name: 'Oswald Peraza', bt: 'R/R', pos: '2B/3B/SS/1B', notes: '' },
+        { num: '#23', name: 'Denzer Guzman', bt: 'R/R', pos: '3B/SS', notes: '' }
+      ],
+      of: [
+        { num: '#53', name: 'Wade Meckler', bt: 'L/R', pos: 'LF/RF', notes: '' },
+        { num: '#28', name: 'Jose Siri', bt: 'R/R', pos: 'CF/LF/RF', notes: '' },
+        { num: '#3', name: 'Josh Lowe', bt: 'L/R', pos: 'LF/CF/RF', notes: '' },
+        { num: '#27', name: 'Mike Trout', bt: 'R/R', pos: 'CF', notes: '' },
+        { num: '#22', name: 'Bryce Teodosio', bt: 'R/L', pos: 'RF/CF/LF', notes: '' }
+      ],
+      il: [
+        { num: '#41', name: 'Jack Kochanowicz', bt: 'L/R', pos: 'SP', notes: '' },
+        { num: '#52', name: 'Samy Natera Jr', bt: 'L/L', pos: 'RP', notes: '' }
+      ]
+    };
+
+    // Helper to render roster table rows
+    function renderRosterRows(tbodyId, players, includeNotes = true) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      tbody.innerHTML = players
+        .map(
+          p => `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-2 px-3 font-medium text-slate-900">${p.num || '—'}</td>
+            <td class="py-2 px-3 font-medium text-slate-900 truncate">${p.name}</td>
+            <td class="py-2 px-3 text-slate-900">${p.bt || '—'}</td>
+            <td class="py-2 px-3 text-slate-900">${p.pos || '—'}</td>
+            ${includeNotes ? `<td class="py-2 px-3 text-slate-500 truncate">${p.notes || ''}</td>` : ''}
+          </tr>`
+        )
+        .join('');
+    }
+
+    function render40ManRoster() {
+      renderRosterRows('roster-40-sp', roster40Data.sp, false);
+      renderRosterRows('roster-40-rp', roster40Data.rp, false);
+      renderRosterRows('roster-40-c', roster40Data.c, false);
+      renderRosterRows('roster-40-if', roster40Data.if, false);
+      renderRosterRows('roster-40-of', roster40Data.of, false);
+
+      const spCountEl = document.getElementById('roster-40-sp-count');
+      const rpCountEl = document.getElementById('roster-40-rp-count');
+      const cCountEl = document.getElementById('roster-40-c-count');
+      const ifCountEl = document.getElementById('roster-40-if-count');
+      const ofCountEl = document.getElementById('roster-40-of-count');
+
+      if (spCountEl) spCountEl.textContent = `${roster40Data.sp.length}`;
+      if (rpCountEl) rpCountEl.textContent = `${roster40Data.rp.length}`;
+      if (cCountEl) cCountEl.textContent = `${roster40Data.c.length}`;
+      if (ifCountEl) ifCountEl.textContent = `${roster40Data.if.length}`;
+      if (ofCountEl) ofCountEl.textContent = `${roster40Data.of.length}`;
+
+      const total =
+        roster40Data.sp.length +
+        roster40Data.rp.length +
+        roster40Data.c.length +
+        roster40Data.if.length +
+        roster40Data.of.length;
+      const countEl = document.getElementById('roster-40-count');
+      if (countEl) countEl.textContent = `${total} / 40`;
+    }
+
+    function render26ManRoster() {
+      renderRosterRows('roster-26-sp', roster26Data.sp, false);
+      renderRosterRows('roster-26-rp', roster26Data.rp, false);
+      renderRosterRows('roster-26-c', roster26Data.c, false);
+      renderRosterRows('roster-26-if', roster26Data.if, false);
+      renderRosterRows('roster-26-of', roster26Data.of, false);
+      renderRosterRows('roster-26-il', roster26Data.il, false);
+
+      const activeTotal =
+        roster26Data.sp.length +
+        roster26Data.rp.length +
+        roster26Data.c.length +
+        roster26Data.if.length +
+        roster26Data.of.length;
+      const countEl = document.getElementById('roster-26-count');
+      if (countEl) countEl.textContent = `${activeTotal} / 26`;
+    }
+  </script>
+</body>
+</html>
